@@ -1,0 +1,11 @@
+.env
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+pyvenv.cfg
+
+# Python bytecode and cache
+__pycache__/
+*.pyc

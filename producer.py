@@ -1,0 +1,76 @@
+import atexit
+from datetime import datetime
+import json
+import os
+import time
+
+from confluent_kafka import Producer
+from dotenv import load_dotenv
+
+from load_transactions import json_data
+
+# ==========================================
+# 1. Configuration & Initialization         
+# ==========================================
+
+# Load environment variables from .env file
+load_dotenv()
+
+# Set up Kafka producer configuration options
+config = {
+    "bootstrap.servers": os.getenv("bootstrap.servers"),
+    "security.protocol": "SASL_SSL",
+    "sasl.mechanisms": "PLAIN",
+    "sasl.username": os.getenv("API_key"),
+    "sasl.password": os.getenv("API_secret"),
+    "client.id": "basic-producer-1",
+    "acks": "all",
+    "retries": 1,
+    "max.in.flight.requests.per.connection": 1,
+    "request.timeout.ms": 5000,
+    "log_level": 0,
+}
+
+# Create a Kafka Producer instance with the specified settings
+producer = Producer(config)
+
+
+# ==========================================
+# 2. Cleanup & Shutdown Handling
+# ==========================================
+
+
+def shutdown():
+    """Flushes any unsent messages from the Kafka producer buffer before exiting."""
+    print("### Stopping Basic Producer 1 ###")
+    # Wait until all messages are sent
+    producer.flush()
+    print("Finished sending messages.")
+
+
+# Register the shutdown handler to run automatically on script termination
+atexit.register(shutdown)
+
+
+# ==========================================
+# 3. Message Processing & Streaming
+# ==========================================
+
+topic = "transactions"
+previous_timestamp = None
+
+# Iterate over the input dataset and produce messages to Kafka
+for row in json_data:
+    # Parse transaction date string into a datetime object
+    current_timestamp = datetime.strptime(row["date"], "%Y-%m-%d %H:%M:%S")
+
+    # If not the first record, throttle publishing based on time delta
+    if previous_timestamp is not None:
+        # Sleep for the difference in seconds divided by 60 to simulate real-time data streaming
+        time.sleep((current_timestamp - previous_timestamp).total_seconds() / 60)
+
+    # Serialize record to JSON and publish to the target Kafka topic
+    producer.produce(topic, value=json.dumps(row).encode("utf-8"))
+
+    # Update previous timestamp for the next iteration delay calculation
+    previous_timestamp = current_timestamp
