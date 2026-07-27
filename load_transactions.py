@@ -1,7 +1,7 @@
 from pandas import read_csv,NA
 from numpy import nan
 
-data = read_csv("Datasets/transactions.csv")
+data = read_csv("/Volumes/finguard/bronze/source_data/transactions_data.csv")
 
 json_data = (
     data
