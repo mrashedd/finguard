@@ -29,6 +29,7 @@ config = {
     "max.in.flight.requests.per.connection": 1,
     "request.timeout.ms": 5000,
     "log_level": 0,
+    'enable.idempotence': 'true'
 }
 
 # Create a Kafka Producer instance with the specified settings
