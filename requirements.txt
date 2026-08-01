@@ -1,4 +1,4 @@
 confluent-kafka>=2.6.0
 python-dotenv>=1.0.0
 pandas>=2.2.0
-spark>=4.1.0
+pyspark>=4.1.0

@@ -60,8 +60,14 @@ atexit.register(shutdown)
 topic = "transactions"
 previous_timestamp = None
 
+# Load variable back into Python
+with open("transactions_prod_checkpoint.txt", "r") as file:
+    transaction_checkpoint = int(file.read())
 # Iterate over the input dataset and produce messages to Kafka
 for row in json_data:
+    if row["id"] <= transaction_checkpoint:
+        continue  # Skip already processed records
+
     # Parse transaction date string into a datetime object
     current_timestamp = datetime.strptime(row["date"], "%Y-%m-%d %H:%M:%S")
 
@@ -72,6 +78,12 @@ for row in json_data:
 
     # Serialize record to JSON and publish to the target Kafka topic
     producer.produce(topic, value=json.dumps(row).encode("utf-8"))
+    
 
     # Update previous timestamp for the next iteration delay calculation
     previous_timestamp = current_timestamp
+    # Save variable to a file
+    with open("transactions_prod_checkpoint.txt", "w") as file:
+        file.write(str(row["id"]))
+
+
