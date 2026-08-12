@@ -1,11 +1,10 @@
-from pandas import read_csv,NA
+import pandas as pd
 from numpy import nan
-
-data = read_csv(r"Datasets\transactions.csv",nrows=10000)
+data = pd.read_csv(r"Datasets\transactions.csv",nrows=10000)
 
 json_data = (
     data
-    .replace({NA: None})
+    .replace({pd.NA: None})
     .replace({nan: None})
     .to_dict(orient="records")
 )

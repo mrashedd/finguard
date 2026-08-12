@@ -7,7 +7,9 @@ import time
 from confluent_kafka import Producer
 from dotenv import load_dotenv
 
-from load_transactions import json_data
+from transaction_loader import json_data
+
+
 
 # ==========================================
 # 1. Configuration & Initialization         
@@ -21,11 +23,11 @@ config = {
     "bootstrap.servers": os.getenv("bootstrap.servers"),
     "security.protocol": "SASL_SSL",
     "sasl.mechanisms": "PLAIN",
-    "sasl.username": os.getenv("API_key"),
-    "sasl.password": os.getenv("API_secret"),
+    "sasl.username": os.getenv("API_KEY"),
+    "sasl.password": os.getenv("API_SECRET"),
     "client.id": "basic-producer-1",
     "acks": "all",
-    "retries": 1,
+    "retries": 3,
     "max.in.flight.requests.per.connection": 1,
     "request.timeout.ms": 5000,
     "log_level": 0,
@@ -36,21 +38,29 @@ config = {
 producer = Producer(config)
 
 
+
 # ==========================================
 # 2. Cleanup & Shutdown Handling
 # ==========================================
 
-
 def shutdown():
     """Flushes any unsent messages from the Kafka producer buffer before exiting."""
     print("### Stopping Basic Producer 1 ###")
-    # Wait until all messages are sent
-    producer.flush()
-    print("Finished sending messages.")
 
+    remaining = producer.flush()
+
+    if remaining == 0:
+        with open("transactions_prod_checkpoint.txt", "w") as file:
+            file.write(str(row["id"]))
+
+        print("Finished sending messages.")
+    else:
+        print(f"{remaining} messages were not delivered.")
 
 # Register the shutdown handler to run automatically on script termination
 atexit.register(shutdown)
+
+
 
 
 # ==========================================
@@ -79,11 +89,9 @@ for row in json_data:
     # Serialize record to JSON and publish to the target Kafka topic
     producer.produce(topic, value=json.dumps(row).encode("utf-8"))
     
-
     # Update previous timestamp for the next iteration delay calculation
     previous_timestamp = current_timestamp
     # Save variable to a file
-    with open("transactions_prod_checkpoint.txt", "w") as file:
-        file.write(str(row["id"]))
+
 
 
