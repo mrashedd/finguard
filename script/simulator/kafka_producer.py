@@ -21,10 +21,6 @@ load_dotenv()
 # Set up Kafka producer configuration options
 config = {
     "bootstrap.servers": os.getenv("bootstrap.servers"),
-    "security.protocol": "SASL_SSL",
-    "sasl.mechanisms": "PLAIN",
-    "sasl.username": os.getenv("API_KEY"),
-    "sasl.password": os.getenv("API_SECRET"),
     "client.id": "basic-producer-1",
     "acks": "all",
     "retries": 3,
