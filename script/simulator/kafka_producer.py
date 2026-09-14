@@ -26,7 +26,7 @@ config = {
     "retries": 3,
     "max.in.flight.requests.per.connection": 1,
     "request.timeout.ms": 5000,
-    "log_level": 0,
+    #"log_level": 0,
     'enable.idempotence': 'true'
 }
 
@@ -43,7 +43,7 @@ def shutdown():
     """Flushes any unsent messages from the Kafka producer buffer before exiting."""
     print("### Stopping Basic Producer 1 ###")
 
-    remaining = producer.flush()
+    remaining = producer.flush(timeout=5)  # Wait up to 5 seconds for messages to be sent
 
     if remaining == 0:
         with open("transactions_prod_checkpoint.txt", "w") as file:
@@ -84,10 +84,12 @@ for row in json_data:
 
     # Serialize record to JSON and publish to the target Kafka topic
     producer.produce(topic, value=json.dumps(row).encode("utf-8"))
+    producer.poll(0)  # Trigger delivery report callbacks
     
     # Update previous timestamp for the next iteration delay calculation
     previous_timestamp = current_timestamp
     # Save variable to a file
+producer.flush()  # Ensure the message is sent before proceeding
 
 
 
