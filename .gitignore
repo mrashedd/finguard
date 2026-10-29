@@ -5,7 +5,7 @@ venv/
 ENV/
 env/
 pyvenv.cfg
-
+Datasets
 # Python bytecode and cache
 __pycache__/
 *.pyc
