@@ -1,6 +1,10 @@
 import pandas as pd
 from numpy import nan
-data = pd.read_csv(r"Datasets\transactions.csv",nrows=10000)
+from dotenv import load_dotenv
+import os
+load_dotenv()
+project_root = os.getenv('project_root')
+data = pd.read_csv(project_root +'/Datasets/transactions.csv',nrows=10000)
 
 json_data = (
     data
